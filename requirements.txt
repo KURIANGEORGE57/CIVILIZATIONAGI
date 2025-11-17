@@ -18,6 +18,10 @@ pyngrok>=7.0.0,<7.2.0
 matplotlib>=3.7.0,<3.10.0
 pandas>=2.0.0,<2.3.0
 numpy>=1.24.0,<2.0.0
+seaborn>=0.12.0,<0.14.0
+
+# Progress Bars & CLI
+tqdm>=4.65.0,<4.67.0
 
 # HTTP Client (for chat UI)
 requests>=2.31.0,<2.33.0
