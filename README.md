@@ -1,5 +1,10 @@
 # CIVILIZATIONAGI 🧠🌐
 
+[![Python 3.7+](https://img.shields.io/badge/python-3.7+-blue.svg)](https://www.python.org/downloads/)
+[![PyTorch](https://img.shields.io/badge/PyTorch-2.0+-ee4c2c.svg)](https://pytorch.org/)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
+[![Code style: black](https://img.shields.io/badge/code%20style-black-000000.svg)](https://github.com/psf/black)
+
 An experimental AI research sandbox exploring **emergent communication** between neural agents using civilization-themed concepts. Built with PyTorch and FastAPI, this project demonstrates how AI agents can learn to communicate about abstract ideas like peace, war, trade, and unity through a mediator-based consensus mechanism.
 
 ## 🎯 Overview

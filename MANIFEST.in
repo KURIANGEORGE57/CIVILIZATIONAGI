@@ -1,0 +1,20 @@
+# MANIFEST.in - Specify additional files to include in distribution
+
+include README.md
+include LICENSE
+include CHANGELOG.md
+include CONTRIBUTING.md
+include ARCHITECTURE.md
+include API_DOCS.md
+include IMPLEMENTATION_GUIDE.md
+include requirements.txt
+
+recursive-include examples *.py
+recursive-include src *.py
+
+exclude .gitignore
+recursive-exclude * __pycache__
+recursive-exclude * *.py[co]
+recursive-exclude * *.pt
+recursive-exclude * *.pth
+recursive-exclude * .DS_Store

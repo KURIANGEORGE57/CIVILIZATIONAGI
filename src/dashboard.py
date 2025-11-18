@@ -33,9 +33,19 @@ class CivilizationDashboard:
         self.vocab = vocab
         self.vocab_size = len(vocab)
 
-        # Set style
-        plt.style.use('seaborn-v0_8-darkgrid')
-        sns.set_palette("husl")
+        # Set style - handle different matplotlib versions
+        try:
+            plt.style.use('seaborn-v0_8-darkgrid')
+        except:
+            try:
+                plt.style.use('seaborn-darkgrid')
+            except:
+                plt.style.use('default')
+
+        try:
+            sns.set_palette("husl")
+        except:
+            pass  # Seaborn not critical
 
     def create_static_dashboard(
         self,

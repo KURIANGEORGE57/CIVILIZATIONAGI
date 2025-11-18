@@ -27,6 +27,7 @@ import numpy as np
 from src.environment import GridworldEnv
 from src.training import CivilizationTrainer
 from src.narrative import NarrativeGenerator
+from src.dashboard import CivilizationDashboard
 
 
 # Pydantic models for request/response
@@ -195,8 +196,9 @@ async def run_simulation(request: RunRequest):
         # Get final metrics
         metrics = global_state["environment"].get_metrics()
 
-        # Generate visualization
-        fig = create_training_visualization(history)
+        # Generate visualization using dashboard
+        dashboard = CivilizationDashboard(global_state["environment"].vocab)
+        fig = dashboard.create_static_dashboard(history, metrics)
         buf = BytesIO()
         fig.savefig(buf, format='png', dpi=100, bbox_inches='tight')
         buf.seek(0)
@@ -304,79 +306,6 @@ async def chat(request: ChatRequest):
 
     except Exception as e:
         raise HTTPException(status_code=500, detail=f"Chat failed: {str(e)}")
-
-
-def create_training_visualization(history: Dict) -> plt.Figure:
-    """
-    Create the "God View" Dashboard visualization.
-
-    Shows:
-    - Loss curves
-    - Consensus rate
-    - Understanding rate
-    - Misunderstanding rate
-    """
-    fig, axes = plt.subplots(2, 2, figsize=(14, 10))
-    fig.suptitle('CIVILIZATIONAGI: The God View Dashboard', fontsize=16, fontweight='bold')
-
-    epochs = history["epoch"]
-
-    # Plot 1: Loss curves
-    ax1 = axes[0, 0]
-    ax1.plot(epochs, history["total_loss"], 'b-', linewidth=2, label='Total Loss')
-    ax1.plot(epochs, history["recon_loss"], 'g--', linewidth=1.5, label='Reconstruction Loss')
-    ax1.plot(epochs, history["mediator_loss"], 'r--', linewidth=1.5, label='Mediator Loss')
-    ax1.set_xlabel('Epoch')
-    ax1.set_ylabel('Loss')
-    ax1.set_title('Training Loss')
-    ax1.legend()
-    ax1.grid(True, alpha=0.3)
-
-    # Plot 2: Consensus Rate (Is society stable or chaotic?)
-    ax2 = axes[0, 1]
-    ax2.plot(epochs, [r * 100 for r in history["consensus_rate"]], 'purple', linewidth=2)
-    ax2.axhline(y=66, color='orange', linestyle='--', label='66% Threshold')
-    ax2.set_xlabel('Epoch')
-    ax2.set_ylabel('Consensus Rate (%)')
-    ax2.set_title('Consensus Rate: Society Stability')
-    ax2.set_ylim([0, 105])
-    ax2.legend()
-    ax2.grid(True, alpha=0.3)
-
-    # Plot 3: Understanding Rate (Is language working?)
-    ax3 = axes[1, 0]
-    ax3.plot(epochs, [r * 100 for r in history["understanding_rate"]], 'green', linewidth=2, label='Understanding')
-    ax3.plot(epochs, [r * 100 for r in history["misunderstanding_rate"]], 'red', linewidth=2, label='Misunderstanding')
-    ax3.set_xlabel('Epoch')
-    ax3.set_ylabel('Rate (%)')
-    ax3.set_title('Communication Quality')
-    ax3.set_ylim([0, 105])
-    ax3.legend()
-    ax3.grid(True, alpha=0.3)
-
-    # Plot 4: Final metrics summary
-    ax4 = axes[1, 1]
-    ax4.axis('off')
-
-    final_metrics = f"""
-    FINAL CIVILIZATION HEALTH
-
-    Consensus Rate:        {history["consensus_rate"][-1]:.1%}
-    Understanding Rate:    {history["understanding_rate"][-1]:.1%}
-    Misunderstanding Rate: {history["misunderstanding_rate"][-1]:.1%}
-
-    Total Loss:            {history["total_loss"][-1]:.4f}
-    Reconstruction Loss:   {history["recon_loss"][-1]:.4f}
-    Mediator Loss:         {history["mediator_loss"][-1]:.4f}
-
-    Epochs Trained:        {len(epochs)}
-    """
-
-    ax4.text(0.1, 0.5, final_metrics, fontsize=12, family='monospace',
-             verticalalignment='center', bbox=dict(boxstyle='round', facecolor='wheat', alpha=0.5))
-
-    plt.tight_layout()
-    return fig
 
 
 def run_server(host: str = "0.0.0.0", port: int = 8000):
